@@ -181,8 +181,8 @@
         <configuration>
           <detectLinks>true</detectLinks>
           <links>
-            <link>http://jogamp.org/deployment/v${jogl.version}/javadoc/jogl/javadoc/</link>
-            <link>http://jogamp.org/deployment/v${jogl.version}/javadoc/gluegen/javadoc/</link>
+            <link>https://jogamp.org/deployment/v${jogl.version}/javadoc/jogl/javadoc/</link>
+            <link>https://jogamp.org/deployment/v${jogl.version}/javadoc/gluegen/javadoc/</link>
           </links>
           <archive>
             <manifestEntries>
