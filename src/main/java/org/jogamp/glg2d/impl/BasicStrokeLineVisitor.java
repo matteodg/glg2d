@@ -147,7 +147,7 @@ public abstract class BasicStrokeLineVisitor extends SimplePathVisitor {
 
       buf.clear();
       applyEndCap(firstPoint, secondPoint, true);
-      buf.put(tmpBuffer);
+      vBuffer.addVertices(tmpBuffer);
 
       drawBuffer();
     }

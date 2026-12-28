@@ -274,6 +274,25 @@ public class RegressionTest {
   }
 
   @Test
+  public void longThickPolylines() {
+    render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.setStroke(new BasicStroke(5, BasicStroke.CAP_ROUND, BasicStroke.JOIN_MITER, 100));
+        for (int n = 490; n < 530; n++) {
+          int[] x = new int[n];
+          int[] y = new int[n];
+          for (int i = 0; i < n; i++) {
+            x[i] = i;
+            y[i] = 50 + (i & 1) * 10;
+          }
+          g.drawPolyline(x, y, n);
+        }
+      }
+    });
+  }
+
+  @Test
   public void lineAfterCloseStartsAtSubpathStart() {
     BufferedImage img = render(new Painting() {
       @Override
