@@ -196,6 +196,7 @@ public class GLG2DCanvas extends JComponent {
       remove(drawableComponent);
     }
 
+    g2dglListener = null;
     drawableComponent = component;
     if (drawableComponent != null) {
       verifyHierarchy(drawableComponent);
