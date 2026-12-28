@@ -15,6 +15,9 @@
  */
 package org.jogamp.glg2d;
 
+import java.awt.Component;
+
+import com.jogamp.nativewindow.ScalableSurface;
 import com.jogamp.opengl.GLAutoDrawable;
 import com.jogamp.opengl.GLEventListener;
 import javax.swing.JComponent;
@@ -61,10 +64,23 @@ public class GLG2DSimpleEventListener implements GLEventListener {
   protected void prePaint(GLAutoDrawable drawable) {
     setupViewport(drawable);
     g2d.prePaint(drawable.getContext());
+    applySurfaceScale(drawable);
 
     // clip to only the component we're painting
     g2d.translate(comp.getX(), comp.getY());
     g2d.clipRect(0, 0, comp.getWidth(), comp.getHeight());
+  }
+
+  /**
+   * Scales drawing to match the display scaling (HiDPI) of an AWT canvas. Swing
+   * lays out components in logical units, but the OpenGL surface is sized in
+   * physical pixels.
+   */
+  protected void applySurfaceScale(GLAutoDrawable drawable) {
+    if (drawable instanceof Component && drawable instanceof ScalableSurface) {
+      float[] scale = ((ScalableSurface) drawable).getCurrentSurfaceScale(new float[2]);
+      g2d.scale(scale[0], scale[1]);
+    }
   }
 
   /**
