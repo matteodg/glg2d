@@ -15,6 +15,8 @@
  */
 package org.jogamp.glg2d;
 
+import java.awt.Component;
+
 import com.jogamp.opengl.GLAutoDrawable;
 import com.jogamp.opengl.GLEventListener;
 import javax.swing.JComponent;
@@ -59,7 +61,12 @@ public class GLG2DHeadlessListener implements GLEventListener {
 
   @Override
   public void reshape(GLAutoDrawable drawable, int x, int y, int width, int height) {
-    comp.setSize(width, height);
+    if (drawable instanceof Component) {
+      // AWT layout uses logical units, but width and height are in pixels
+      comp.setSize(((Component) drawable).getSize());
+    } else {
+      comp.setSize(width, height);
+    }
     comp.validate();
   }
 }
