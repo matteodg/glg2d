@@ -7,7 +7,9 @@ import static org.junit.Assert.assertTrue;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
+import java.text.AttributedString;
 import java.util.Arrays;
 import java.util.Collection;
 
@@ -85,6 +87,18 @@ public class RegressionTest {
     }
   }
 
+  private static void assertPixel(BufferedImage img, int x, int y, Color expected) {
+    assertEquals("pixel " + x + "," + y, Integer.toHexString(expected.getRGB()), Integer.toHexString(img.getRGB(x, y) | 0xff000000));
+  }
+
+  private static void assertSameImage(BufferedImage expected, BufferedImage actual) {
+    for (int y = 0; y < SIZE; y++) {
+      for (int x = 0; x < SIZE; x++) {
+        assertPixel(actual, x, y, new Color(expected.getRGB(x, y)));
+      }
+    }
+  }
+
   @Test
   public void defaultFontIsUsable() {
     render(new Painting() {
@@ -109,5 +123,27 @@ public class RegressionTest {
         assertTrue(metrics.getDescent() > 0);
       }
     });
+  }
+
+  @Test
+  public void attributedStringDrawsEveryCharacter() {
+    final Font font = new Font(Font.SANS_SERIF, Font.PLAIN, 24);
+    BufferedImage expected = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.setFont(font);
+        g.drawString("WIDE", 20, 50);
+      }
+    });
+    BufferedImage actual = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        AttributedString text = new AttributedString("WIDE");
+        text.addAttribute(TextAttribute.FONT, font);
+        g.setFont(font);
+        g.drawString(text.getIterator(), 20, 50);
+      }
+    });
+    assertSameImage(expected, actual);
   }
 }

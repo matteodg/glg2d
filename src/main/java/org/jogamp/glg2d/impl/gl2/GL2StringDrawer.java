@@ -47,12 +47,7 @@ public class GL2StringDrawer extends AbstractTextDrawer {
 
   @Override
   public void drawString(AttributedCharacterIterator iterator, int x, int y) {
-    StringBuilder builder = new StringBuilder(iterator.getEndIndex() - iterator.getBeginIndex());
-    while (iterator.next() != AttributedCharacterIterator.DONE) {
-      builder.append(iterator.current());
-    }
-
-    drawString(builder.toString(), x, y);
+    drawString(getText(iterator), x, y);
   }
 
   @Override

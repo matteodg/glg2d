@@ -79,12 +79,7 @@ public class GL2ES2TextDrawer extends AbstractTextDrawer {
 
   @Override
   public void drawString(AttributedCharacterIterator iterator, float x, float y) {
-    char[] chars = new char[iterator.getEndIndex() - iterator.getBeginIndex()];
-    for (int i = 0; i < chars.length; i++) {
-      chars[i] = iterator.next();
-    }
-
-    drawChars(chars, x, y);
+    drawString(getText(iterator), x, y);
   }
 
   @Override

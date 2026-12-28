@@ -25,6 +25,8 @@ import java.awt.RenderingHints.Key;
 import java.awt.font.FontRenderContext;
 import java.awt.font.LineMetrics;
 import java.awt.geom.Rectangle2D;
+import java.text.AttributedCharacterIterator;
+import java.text.CharacterIterator;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -89,8 +91,17 @@ public abstract class AbstractTextDrawer implements GLG2DTextHelper {
   }
 
   /**
-   * The default implementation is good enough for now.
+   * Returns all characters of the iterator, ignoring any attributes.
    */
+  protected static String getText(AttributedCharacterIterator iterator) {
+    StringBuilder builder = new StringBuilder(iterator.getEndIndex() - iterator.getBeginIndex());
+    for (char c = iterator.first(); c != CharacterIterator.DONE; c = iterator.next()) {
+      builder.append(c);
+    }
+
+    return builder.toString();
+  }
+
   public static class GLFontMetrics extends FontMetrics {
     private static final long serialVersionUID = 3676850359220061793L;
 
