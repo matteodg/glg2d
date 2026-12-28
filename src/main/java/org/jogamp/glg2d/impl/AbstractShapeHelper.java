@@ -195,8 +195,16 @@ public abstract class AbstractShapeHelper implements GLG2DShapeHelper {
 
     float[] coords = new float[10];
     float[] previousVertex = new float[2];
+    float[] startVertex = new float[2];
+    boolean closed = false;
     for (; !iterator.isDone(); iterator.next()) {
       int type = iterator.currentSegment(coords);
+      if (closed && type != PathIterator.SEG_MOVETO && type != PathIterator.SEG_CLOSE) {
+        // without an explicit move, the next subpath starts where the last did
+        visitor.moveTo(startVertex.clone());
+      }
+      closed = type == PathIterator.SEG_CLOSE;
+
       switch (type) {
       case PathIterator.SEG_MOVETO:
         visitor.moveTo(coords);
@@ -220,10 +228,18 @@ public abstract class AbstractShapeHelper implements GLG2DShapeHelper {
       }
 
       switch (type) {
-      case PathIterator.SEG_LINETO:
       case PathIterator.SEG_MOVETO:
+        startVertex[0] = coords[0];
+        startVertex[1] = coords[1];
+        // fall through
+      case PathIterator.SEG_LINETO:
         previousVertex[0] = coords[0];
         previousVertex[1] = coords[1];
+        break;
+
+      case PathIterator.SEG_CLOSE:
+        previousVertex[0] = startVertex[0];
+        previousVertex[1] = startVertex[1];
         break;
 
       case PathIterator.SEG_QUADTO:

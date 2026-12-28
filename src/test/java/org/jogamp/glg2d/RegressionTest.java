@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -13,6 +14,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.font.TextAttribute;
 import java.awt.geom.Arc2D;
+import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.text.AttributedString;
 import java.util.Arrays;
@@ -269,6 +271,24 @@ public class RegressionTest {
         g.drawPolyline(new int[0], new int[0], 0);
       }
     });
+  }
+
+  @Test
+  public void lineAfterCloseStartsAtSubpathStart() {
+    BufferedImage img = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        Path2D path = new Path2D.Double();
+        path.moveTo(50, 50);
+        path.lineTo(100, 50);
+        path.lineTo(100, 100);
+        path.closePath();
+        path.lineTo(50, 150);
+        g.setStroke(new BasicStroke(10));
+        g.draw(path);
+      }
+    });
+    assertPixel(img, 50, 120, Color.black);
   }
 
   @Test
