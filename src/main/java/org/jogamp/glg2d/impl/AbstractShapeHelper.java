@@ -150,6 +150,10 @@ public abstract class AbstractShapeHelper implements GLG2DShapeHelper {
   }
 
   protected void drawPoly(int[] xPoints, int[] yPoints, int nPoints, boolean fill, boolean close) {
+    if (nPoints <= 0) {
+      return;
+    }
+
     Path2D.Float path = new Path2D.Float(PathIterator.WIND_NON_ZERO, nPoints);
     path.moveTo(xPoints[0], yPoints[0]);
     for (int i = 1; i < nPoints; i++) {

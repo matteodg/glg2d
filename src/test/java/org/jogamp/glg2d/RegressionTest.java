@@ -232,6 +232,18 @@ public class RegressionTest {
   }
 
   @Test
+  public void emptyPolygonDrawsNothing() {
+    render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.drawPolygon(new int[0], new int[0], 0);
+        g.fillPolygon(new int[0], new int[0], 0);
+        g.drawPolyline(new int[0], new int[0], 0);
+      }
+    });
+  }
+
+  @Test
   public void copyAreaRespectsTransform() {
     if (shader) {
       return; // not implemented there
