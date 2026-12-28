@@ -15,8 +15,6 @@
  */
 package org.jogamp.glg2d.event;
 
-import static java.lang.Math.abs;
-
 import java.awt.AWTEvent;
 import java.awt.Component;
 import java.awt.EventQueue;
@@ -44,6 +42,11 @@ import javax.swing.SwingUtilities;
  * the target component</li>
  */
 public class MouseEventTranslator {
+  /**
+   * Units to scroll per wheel click if the event source doesn't tell.
+   */
+  protected static final int DEFAULT_SCROLL_AMOUNT = 3;
+
   protected EventQueue queue;
 
   protected AffineTransform originToTargetTransform;
@@ -184,6 +187,12 @@ public class MouseEventTranslator {
   }
 
   public MouseWheelEvent publishMouseWheelEvent(int id, long when, int modifiers, int wheelRotation, Point mouseOnOrigin) {
+    return publishMouseWheelEvent(id, when, modifiers, MouseWheelEvent.WHEEL_UNIT_SCROLL, DEFAULT_SCROLL_AMOUNT, wheelRotation,
+        mouseOnOrigin);
+  }
+
+  public MouseWheelEvent publishMouseWheelEvent(int id, long when, int modifiers, int scrollType, int scrollAmount,
+      int wheelRotation, Point mouseOnOrigin) {
     Point clickedOnTarget = originPointToTarget(mouseOnOrigin);
 
     Component source = getSourceComponent(id, clickedOnTarget);
@@ -193,8 +202,7 @@ public class MouseEventTranslator {
 
     Point clickedOnSource = targetPointToSource(source, clickedOnTarget);
 
-    return publishMouseWheelEvent(source, id, when, modifiers, clickedOnSource, 0, MouseWheelEvent.WHEEL_UNIT_SCROLL,
-        abs(wheelRotation), wheelRotation);
+    return publishMouseWheelEvent(source, id, when, modifiers, clickedOnSource, 0, scrollType, scrollAmount, wheelRotation);
   }
 
   /**

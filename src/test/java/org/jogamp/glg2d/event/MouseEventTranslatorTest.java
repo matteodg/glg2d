@@ -7,6 +7,7 @@ import java.awt.AWTEvent;
 import java.awt.Point;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -80,5 +81,12 @@ public class MouseEventTranslatorTest {
     assertEquals(1, events.size());
     assertEquals(MouseEvent.MOUSE_RELEASED, events.get(0).getID());
     assertEquals(MouseEvent.BUTTON1, events.get(0).getButton());
+  }
+
+  @Test
+  public void wheelKeepsScrollAmount() {
+    translator.mouseWheelMoved(new MouseWheelEvent(target, MouseEvent.MOUSE_WHEEL, 0, 0, 50, 50, 0, false,
+        MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, 2));
+    assertEquals(6, ((MouseWheelEvent) events.get(0)).getUnitsToScroll());
   }
 }

@@ -72,6 +72,7 @@ public class AWTMouseEventTranslator extends MouseEventTranslator implements Mou
   }
   
   protected void translateMouseWheelEvent(MouseWheelEvent e) {
-    publishMouseWheelEvent(e.getID(), e.getWhen(), e.getModifiers(), e.getWheelRotation(), e.getPoint());
+    publishMouseWheelEvent(e.getID(), e.getWhen(), e.getModifiers(), e.getScrollType(), e.getScrollAmount(),
+        e.getWheelRotation(), e.getPoint());
   }
 }
