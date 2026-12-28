@@ -57,6 +57,29 @@
     </dependency>
   </dependencies>
   <build>
+    <!-- shaders live next to the classes that load them -->
+    <resources>
+      <resource>
+        <directory>src/main/java</directory>
+        <includes>
+          <include>**/*.v</include>
+          <include>**/*.g</include>
+          <include>**/*.f</include>
+        </includes>
+      </resource>
+    </resources>
+    <testResources>
+      <testResource>
+        <directory>src/test/resources</directory>
+      </testResource>
+      <testResource>
+        <directory>src/test/java</directory>
+        <includes>
+          <include>**/*.v</include>
+          <include>**/*.f</include>
+        </includes>
+      </testResource>
+    </testResources>
     <plugins>
 
       <!-- source and target Java versions -->
