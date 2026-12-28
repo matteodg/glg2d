@@ -325,6 +325,21 @@ public class RegressionTest {
   }
 
   @Test
+  public void shortDashes() {
+    BufferedImage img = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.setStroke(new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 10, new float[] { 5, 5 }, 0));
+        g.drawLine(20, 50, 120, 50);
+      }
+    });
+    for (int x = 20; x < 120; x += 10) {
+      assertPixel(img, x + 2, 50, Color.black);
+      assertPixel(img, x + 7, 50, Color.white);
+    }
+  }
+
+  @Test
   public void copyAreaRespectsTransform() {
     if (shader) {
       return; // not implemented there

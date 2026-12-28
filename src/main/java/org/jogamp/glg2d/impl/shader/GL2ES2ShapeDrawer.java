@@ -67,7 +67,7 @@ public class GL2ES2ShapeDrawer extends AbstractShapeHelper {
 
   public void draw(Shape shape) {
     Stroke stroke = getStroke();
-    if (stroke instanceof BasicStroke) {
+    if (stroke instanceof BasicStroke && ((BasicStroke) stroke).getDashArray() == null) {
       lineVisitor.setStroke((BasicStroke) stroke);
       traceShape(shape, lineVisitor);
     } else {
