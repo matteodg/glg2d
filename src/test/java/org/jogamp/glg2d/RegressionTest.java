@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -192,5 +193,16 @@ public class RegressionTest {
       }
     });
     assertPixel(img, 75, 75, Color.red);
+  }
+
+  @Test
+  public void nullCompositeIsIgnored() {
+    render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.setComposite(null);
+        assertEquals(AlphaComposite.SrcOver, g.getComposite());
+      }
+    });
   }
 }
