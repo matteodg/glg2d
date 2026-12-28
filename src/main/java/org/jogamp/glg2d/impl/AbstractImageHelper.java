@@ -133,7 +133,11 @@ public abstract class AbstractImageHelper implements GLG2DImageHelper {
 
     float height = texture.getHeight();
     float width = texture.getWidth();
-    begin(texture, null, bgcolor);
+    if (bgcolor != null) {
+      fillBackground(null, Math.min(dx1, dx2), Math.min(dy1, dy2), Math.abs(dx2 - dx1), Math.abs(dy2 - dy1), bgcolor);
+    }
+
+    begin(texture, null, null);
     applyTexture(texture, dx1, dy1, dx2, dy2, sx1 / width, sy1 / height, sx2 / width, sy2 / height);
     end(texture);
 
@@ -146,11 +150,32 @@ public abstract class AbstractImageHelper implements GLG2DImageHelper {
       return false;
     }
 
-    begin(texture, xform, color);
+    if (color != null) {
+      fillBackground(xform, 0, 0, texture.getWidth(), texture.getHeight(), color);
+    }
+
+    begin(texture, xform, null);
     applyTexture(texture);
     end(texture);
 
     return true;
+  }
+
+  /**
+   * Fills the area behind the image, visible where the image is transparent.
+   */
+  protected void fillBackground(AffineTransform xform, int x, int y, int width, int height, Color bgcolor) {
+    Color color = g2d.getColor();
+    AffineTransform transform = g2d.getTransform();
+    if (xform != null) {
+      g2d.transform(xform);
+    }
+
+    g2d.setColor(bgcolor);
+    g2d.fillRect(x, y, width, height);
+
+    g2d.setColor(color);
+    g2d.setTransform(transform);
   }
 
   protected void applyTexture(Texture texture) {

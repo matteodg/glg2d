@@ -103,6 +103,15 @@ public class RegressionTest {
     }
   }
 
+  private static BufferedImage solid(Color c) {
+    BufferedImage img = new BufferedImage(40, 40, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g = img.createGraphics();
+    g.setColor(c);
+    g.fillRect(0, 0, 40, 40);
+    g.dispose();
+    return img;
+  }
+
   @Test
   public void defaultFontIsUsable() {
     render(new Painting() {
@@ -157,6 +166,22 @@ public class RegressionTest {
         assertEquals(before, gl.glIsEnabled(GL.GL_MULTISAMPLE));
       }
     });
+  }
+
+  @Test
+  public void imageBackgroundIsBehindImage() {
+    BufferedImage img = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.drawImage(solid(Color.blue), 10, 10, Color.red, null);
+        g.drawImage(solid(new Color(0, 0, 0, 0)), 60, 10, Color.red, null);
+        g.drawImage(solid(new Color(0, 0, 0, 0)), 110, 10, 150, 50, 0, 0, 40, 40, Color.red, null);
+      }
+    });
+    assertPixel(img, 30, 30, Color.blue);
+    assertPixel(img, 80, 30, Color.red);
+    assertPixel(img, 130, 30, Color.red);
+    assertPixel(img, 105, 30, Color.white);
   }
 
   @Test
