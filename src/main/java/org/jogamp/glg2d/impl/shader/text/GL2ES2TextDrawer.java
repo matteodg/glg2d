@@ -62,7 +62,9 @@ public class GL2ES2TextDrawer extends AbstractTextDrawer {
 
   @Override
   public void dispose() {
-    pipeline.delete(gl);
+    if (gl != null) {
+      pipeline.delete(gl);
+    }
   }
 
   @Override
