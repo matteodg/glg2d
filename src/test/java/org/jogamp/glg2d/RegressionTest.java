@@ -205,4 +205,27 @@ public class RegressionTest {
       }
     });
   }
+
+  @Test
+  public void copyAreaRespectsTransform() {
+    if (shader) {
+      return; // not implemented there
+    }
+
+    BufferedImage img = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.translate(20, 20);
+        g.scale(2, 2);
+        g.setColor(Color.red);
+        g.fillRect(0, 0, 20, 20);
+        g.copyArea(0, 0, 20, 20, 40, 30);
+      }
+    });
+    assertPixel(img, 30, 30, Color.red);
+    assertPixel(img, 102, 82, Color.red);
+    assertPixel(img, 138, 118, Color.red);
+    assertPixel(img, 98, 78, Color.white);
+    assertPixel(img, 142, 122, Color.white);
+  }
 }

@@ -88,6 +88,7 @@ public class GL2ColorHelper extends AbstractColorHelper {
     Point2D delta = xform.deltaTransform(new Point(dx, dy), new Point2D.Double());
 
     int srcY = g2d.getCanvasHeight() - (src.y + src.height);
+    resolveMultisampling(src.x, srcY, src.width, src.height);
 
     gl.glWindowPos2i(src.x + (int) Math.round(delta.getX()), srcY - (int) Math.round(delta.getY()));
 
@@ -95,5 +96,32 @@ public class GL2ColorHelper extends AbstractColorHelper {
     gl.glDisable(GL.GL_BLEND);
     gl.glCopyPixels(src.x, srcY, src.width, src.height, GL2GL3.GL_COLOR);
     gl.glEnable(GL.GL_BLEND);
+  }
+
+  /**
+   * JOGL paints multisampled offscreen surfaces into one framebuffer and reads
+   * from another, which only gets updated after painting. Update it now so the
+   * current pixels can be read.
+   */
+  private void resolveMultisampling(int x, int y, int width, int height) {
+    int drawBuffer = gl.getDefaultDrawFramebuffer();
+    int readBuffer = gl.getDefaultReadFramebuffer();
+    if (drawBuffer == readBuffer) {
+      return;
+    }
+
+    // clipping would apply to this as well
+    boolean scissor = gl.glIsEnabled(GL.GL_SCISSOR_TEST);
+    gl.glDisable(GL.GL_SCISSOR_TEST);
+
+    gl.glBindFramebuffer(GL.GL_READ_FRAMEBUFFER, drawBuffer);
+    gl.glBindFramebuffer(GL.GL_DRAW_FRAMEBUFFER, readBuffer);
+    gl.glBlitFramebuffer(x, y, x + width, y + height, x, y, x + width, y + height, GL.GL_COLOR_BUFFER_BIT, GL.GL_NEAREST);
+    gl.glBindFramebuffer(GL.GL_READ_FRAMEBUFFER, readBuffer);
+    gl.glBindFramebuffer(GL.GL_DRAW_FRAMEBUFFER, drawBuffer);
+
+    if (scissor) {
+      gl.glEnable(GL.GL_SCISSOR_TEST);
+    }
   }
 }
