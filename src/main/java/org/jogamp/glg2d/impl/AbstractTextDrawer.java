@@ -100,6 +100,18 @@ public abstract class AbstractTextDrawer implements GLG2DTextHelper {
       fontRenderContext = frc;
     }
 
+    // the default implementation of charWidth() calls itself endlessly
+    @Override
+    public int charWidth(char ch) {
+      return charsWidth(new char[] { ch }, 0, 1);
+    }
+
+    @Override
+    public int charWidth(int codePoint) {
+      char[] chars = Character.toChars(codePoint);
+      return charsWidth(chars, 0, chars.length);
+    }
+
     @Override
     public FontRenderContext getFontRenderContext() {
       return fontRenderContext;
