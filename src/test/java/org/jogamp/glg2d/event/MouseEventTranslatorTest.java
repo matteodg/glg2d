@@ -89,4 +89,10 @@ public class MouseEventTranslatorTest {
         MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, 2));
     assertEquals(6, ((MouseWheelEvent) events.get(0)).getUnitsToScroll());
   }
+
+  @Test
+  public void newtButtonModifiersAreTranslated() {
+    int newt = com.jogamp.newt.event.InputEvent.BUTTON1_MASK | com.jogamp.newt.event.InputEvent.SHIFT_MASK;
+    assertEquals(InputEvent.BUTTON1_MASK | InputEvent.SHIFT_MASK, NewtMouseEventTranslator.newtModifiers2Awt(newt));
+  }
 }

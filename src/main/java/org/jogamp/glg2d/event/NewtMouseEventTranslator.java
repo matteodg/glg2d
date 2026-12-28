@@ -107,6 +107,15 @@ public class NewtMouseEventTranslator extends MouseEventTranslator implements Mo
     if ((newtMods & InputEvent.ALT_GRAPH_MASK) != 0) {
       awtMods |= java.awt.event.InputEvent.ALT_GRAPH_MASK;
     }
+    if ((newtMods & InputEvent.BUTTON1_MASK) != 0) {
+      awtMods |= java.awt.event.InputEvent.BUTTON1_MASK;
+    }
+    if ((newtMods & InputEvent.BUTTON2_MASK) != 0) {
+      awtMods |= java.awt.event.InputEvent.BUTTON2_MASK;
+    }
+    if ((newtMods & InputEvent.BUTTON3_MASK) != 0) {
+      awtMods |= java.awt.event.InputEvent.BUTTON3_MASK;
+    }
 
     return awtMods;
   }
