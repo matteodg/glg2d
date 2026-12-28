@@ -58,12 +58,12 @@ public class GLG2DPanel extends GLG2DCanvas {
     @Override
     public void setDrawableComponent(JComponent component) {
         if (mouseListener != null) {
-            mouseListener = null;
-
             Component c = (Component) canvas;
             c.removeMouseListener(mouseListener);
             c.removeMouseMotionListener(mouseListener);
             c.removeMouseWheelListener(mouseListener);
+
+            mouseListener = null;
         }
 
         super.setDrawableComponent(component);
