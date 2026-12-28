@@ -20,7 +20,12 @@ import static org.jogamp.glg2d.impl.GLG2DNotImplemented.notImplemented;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Composite;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Point2D;
 
+import com.jogamp.opengl.GL;
 import com.jogamp.opengl.GL2;
 import com.jogamp.opengl.GL2GL3;
 
@@ -77,13 +82,18 @@ public class GL2ColorHelper extends AbstractColorHelper {
 
   @Override
   public void copyArea(int x, int y, int width, int height, int dx, int dy) {
-    // glRasterPos* is transformed, but CopyPixels is not
-    int x2 = x + dx;
-    int y2 = y + dy + height;
-    gl.glRasterPos2i(x2, y2);
+    // pixels are copied in window coordinates, so transform everything first
+    AffineTransform xform = g2d.getTransform();
+    Rectangle src = xform.createTransformedShape(new Rectangle(x, y, width, height)).getBounds();
+    Point2D delta = xform.deltaTransform(new Point(dx, dy), new Point2D.Double());
 
-    int x1 = x;
-    int y1 = g2d.getCanvasHeight() - (y + height);
-    gl.glCopyPixels(x1, y1, width, height, GL2GL3.GL_COLOR);
+    int srcY = g2d.getCanvasHeight() - (src.y + src.height);
+
+    gl.glWindowPos2i(src.x + (int) Math.round(delta.getX()), srcY - (int) Math.round(delta.getY()));
+
+    // copy the pixels as they are
+    gl.glDisable(GL.GL_BLEND);
+    gl.glCopyPixels(src.x, srcY, src.width, src.height, GL2GL3.GL_COLOR);
+    gl.glEnable(GL.GL_BLEND);
   }
 }
