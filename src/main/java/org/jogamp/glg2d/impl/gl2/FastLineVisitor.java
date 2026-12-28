@@ -114,11 +114,13 @@ public class FastLineVisitor extends SimplePathVisitor {
 
     gl.glGetFloatv(GL2.GL_MODELVIEW_MATRIX, testMatrix, 0);
 
-    float scaleX = Math.abs(testMatrix[0]);
-    float scaleY = Math.abs(testMatrix[5]);
+    // length of the transformed axes, these don't change with rotation
+    float scaleX = (float) Math.hypot(testMatrix[0], testMatrix[1]);
+    float scaleY = (float) Math.hypot(testMatrix[4], testMatrix[5]);
+    float dot = testMatrix[0] * testMatrix[4] + testMatrix[1] * testMatrix[5];
 
-    // scales are different, we can't get a good line width
-    if (Math.abs(scaleX - scaleY) > 1e-6) {
+    // scales are different or sheared, we can't get a good line width
+    if (Math.abs(scaleX - scaleY) > 1e-4 || Math.abs(dot) > 1e-4) {
       return false;
     }
 

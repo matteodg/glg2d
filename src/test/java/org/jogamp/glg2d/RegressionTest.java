@@ -172,6 +172,20 @@ public class RegressionTest {
   }
 
   @Test
+  public void thickLineSurvivesRotation() {
+    BufferedImage img = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.rotate(Math.PI / 2, 100, 100);
+        g.setStroke(new BasicStroke(20));
+        g.drawLine(50, 100, 150, 100);
+      }
+    });
+    assertPixel(img, 94, 100, Color.black);
+    assertPixel(img, 105, 100, Color.black);
+  }
+
+  @Test
   public void fillArcLargerThanHalfCircle() {
     BufferedImage img = render(new Painting() {
       @Override
