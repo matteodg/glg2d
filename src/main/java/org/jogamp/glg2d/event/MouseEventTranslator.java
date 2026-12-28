@@ -81,6 +81,12 @@ public class MouseEventTranslator {
   }
 
   public void publishMouseEvent(Component underCursor, int id, long when, int modifiers, Point point, int clickCount, int button) {
+    if (id == MouseEvent.MOUSE_DRAGGED && lastSource == null) {
+      // the drag started without us seeing any other event before
+      lastSource = underCursor;
+      lastUnderCursor = underCursor;
+    }
+
     Point lastSrcPt = lastSource == null ? point : SwingUtilities.convertPoint(underCursor, point, lastSource);
 
     boolean published = false;
