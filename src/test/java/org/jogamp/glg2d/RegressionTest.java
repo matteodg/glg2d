@@ -2,8 +2,11 @@ package org.jogamp.glg2d;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.Collection;
@@ -91,6 +94,19 @@ public class RegressionTest {
         g.setFont(null);
         assertNotNull(g.getFont());
         g.drawString("text", 20, 20);
+      }
+    });
+  }
+
+  @Test
+  public void fontMetrics() {
+    render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        FontMetrics metrics = g.getFontMetrics(new Font(Font.SANS_SERIF, Font.PLAIN, 20));
+        assertTrue(metrics.charWidth('W') > 0);
+        assertEquals(metrics.charWidth('W'), metrics.charWidth((int) 'W'));
+        assertTrue(metrics.getDescent() > 0);
       }
     });
   }

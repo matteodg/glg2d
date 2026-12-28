@@ -23,6 +23,7 @@ import java.awt.FontMetrics;
 import java.awt.RenderingHints;
 import java.awt.RenderingHints.Key;
 import java.awt.font.FontRenderContext;
+import java.awt.font.LineMetrics;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -95,9 +96,27 @@ public abstract class AbstractTextDrawer implements GLG2DTextHelper {
 
     protected FontRenderContext fontRenderContext;
 
+    private final transient LineMetrics lineMetrics;
+
     public GLFontMetrics(Font font, FontRenderContext frc) {
       super(font);
       fontRenderContext = frc;
+      lineMetrics = font.getLineMetrics("", frc);
+    }
+
+    @Override
+    public int getAscent() {
+      return Math.round(lineMetrics.getAscent());
+    }
+
+    @Override
+    public int getDescent() {
+      return Math.round(lineMetrics.getDescent());
+    }
+
+    @Override
+    public int getLeading() {
+      return Math.round(lineMetrics.getLeading());
     }
 
     // the default implementation of charWidth() calls itself endlessly
