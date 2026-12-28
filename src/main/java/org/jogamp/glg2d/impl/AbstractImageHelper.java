@@ -288,6 +288,15 @@ public abstract class AbstractImageHelper implements GLG2DImageHelper {
   protected class TextureCache extends HashMap<WeakKey<Image>, Texture> {
     private ReferenceQueue<Image> queue = new ReferenceQueue<Image>();
 
+    @Override
+    public void clear() {
+      for (Texture texture : values()) {
+        destroy(texture);
+      }
+
+      super.clear();
+    }
+
     public void expungeStaleEntries() {
       Reference<? extends Image> ref = queue.poll();
       while (ref != null) {
