@@ -12,6 +12,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.font.TextAttribute;
+import java.awt.geom.Arc2D;
 import java.awt.image.BufferedImage;
 import java.text.AttributedString;
 import java.util.Arrays;
@@ -166,6 +167,33 @@ public class RegressionTest {
         assertEquals(before, gl.glIsEnabled(GL.GL_MULTISAMPLE));
       }
     });
+  }
+
+  @Test
+  public void fillArcLargerThanHalfCircle() {
+    BufferedImage img = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.fillArc(20, 20, 160, 160, 0, 270);
+      }
+    });
+    assertPixel(img, 130, 70, Color.black);
+    assertPixel(img, 70, 70, Color.black);
+    assertPixel(img, 70, 130, Color.black);
+    assertPixel(img, 120, 120, Color.white);
+    assertPixel(img, 145, 145, Color.white);
+  }
+
+  @Test
+  public void fillOpenArc() {
+    BufferedImage img = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.fill(new Arc2D.Double(20, 20, 160, 160, 0, 180, Arc2D.OPEN));
+      }
+    });
+    assertPixel(img, 100, 60, Color.black);
+    assertPixel(img, 100, 140, Color.white);
   }
 
   @Test

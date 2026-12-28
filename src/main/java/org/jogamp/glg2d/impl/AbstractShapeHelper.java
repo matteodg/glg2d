@@ -133,7 +133,7 @@ public abstract class AbstractShapeHelper implements GLG2DShapeHelper {
   public void drawArc(int x, int y, int width, int height, int startAngle, int arcAngle, boolean fill) {
     ARC.setArc(x, y, width, height, startAngle, arcAngle, fill ? Arc2D.PIE : Arc2D.OPEN);
     if (fill) {
-      fill(ARC, true);
+      fill(ARC);
     } else {
       draw(ARC);
     }
@@ -175,7 +175,7 @@ public abstract class AbstractShapeHelper implements GLG2DShapeHelper {
   public void fill(Shape shape) {
     if (shape instanceof Rectangle2D ||
         shape instanceof Ellipse2D ||
-        shape instanceof Arc2D ||
+
         shape instanceof RoundRectangle2D) {
       fill(shape, true);
     } else {
