@@ -20,6 +20,8 @@ import static org.jogamp.glg2d.impl.GLG2DNotImplemented.notImplemented;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Composite;
+import java.awt.GradientPaint;
+import java.awt.MultipleGradientPaint;
 import java.awt.Paint;
 import java.awt.RenderingHints.Key;
 import java.util.ArrayDeque;
@@ -155,18 +157,30 @@ public abstract class AbstractColorHelper implements GLG2DColorHelper {
 
   @Override
   public void setPaint(Paint paint) {
-    stack.peek().paint = paint;
+    if (paint instanceof Color) {
+      setColor((Color) paint);
+    } else if (paint instanceof GradientPaint) {
+      setColor(((GradientPaint) paint).getColor1());
+      notImplemented("setPaint(Paint) with GradientPaint");
+    } else if (paint instanceof MultipleGradientPaint) {
+      setColor(((MultipleGradientPaint) paint).getColors()[0]);
+      notImplemented("setPaint(Paint) with MultipleGradientPaint");
+    } else {
+      notImplemented("setPaint(Paint) with " + paint.getClass().getSimpleName());
+      // This will probably be easier to handle with a fragment shader
+      // in the shader pipeline, not sure how to handle it in the fixed-
+      // function pipeline.
+    }
   }
 
   @Override
   public Paint getPaint() {
-    return stack.peek().paint;
+    return getColor();
   }
 
   protected static class ColorState implements Cloneable {
     public Composite composite;
     public Color color;
-    public Paint paint;
     public Color background;
 
     @Override

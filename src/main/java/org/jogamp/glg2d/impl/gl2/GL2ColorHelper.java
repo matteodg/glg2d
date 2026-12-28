@@ -20,9 +20,6 @@ import static org.jogamp.glg2d.impl.GLG2DNotImplemented.notImplemented;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Composite;
-import java.awt.GradientPaint;
-import java.awt.MultipleGradientPaint;
-import java.awt.Paint;
 
 import com.jogamp.opengl.GL2;
 import com.jogamp.opengl.GL2GL3;
@@ -39,28 +36,6 @@ public class GL2ColorHelper extends AbstractColorHelper {
     gl = g2d.getGLContext().getGL().getGL2();
   }
 
-  @Override
-  public void setPaint(Paint paint) {
-    if (paint instanceof Color) {
-      setColor((Color) paint);
-    } else if (paint instanceof GradientPaint) {
-      setColor(((GradientPaint) paint).getColor1());
-      notImplemented("setPaint(Paint) with GradientPaint");
-    } else if (paint instanceof MultipleGradientPaint) {
-      setColor(((MultipleGradientPaint) paint).getColors()[0]);
-      notImplemented("setPaint(Paint) with MultipleGradientPaint");
-    } else {
-      notImplemented("setPaint(Paint) with " + paint.getClass().getSimpleName());
-      // This will probably be easier to handle with a fragment shader
-      // in the shader pipeline, not sure how to handle it in the fixed-
-      // function pipeline.
-    }
-  }
-
-  @Override
-  public Paint getPaint() {
-    return getColor();
-  }
 
   @Override
   public void setColorNoRespectComposite(Color c) {
