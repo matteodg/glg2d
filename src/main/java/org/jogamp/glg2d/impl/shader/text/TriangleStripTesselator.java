@@ -74,7 +74,7 @@ public class TriangleStripTesselator extends AbstractTesselatorVisitor {
         strips.add(new TriangleStrip(v.clone()));
       }
     } else if (drawMode == GL.GL_TRIANGLE_FAN) {
-      int newSize = (int) ceil((size - 2) / 4.0) + size;
+      int newSize = 2 * (int) ceil((size - 2) / 4.0) + size;
       float[] v = new float[newSize];
 
       float origX = vertexBuffer.get();
