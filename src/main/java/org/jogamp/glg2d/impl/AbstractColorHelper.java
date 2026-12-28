@@ -157,6 +157,10 @@ public abstract class AbstractColorHelper implements GLG2DColorHelper {
 
   @Override
   public void setPaint(Paint paint) {
+    if (paint == null) {
+      return;
+    }
+
     if (paint instanceof Color) {
       setColor((Color) paint);
     } else if (paint instanceof GradientPaint) {

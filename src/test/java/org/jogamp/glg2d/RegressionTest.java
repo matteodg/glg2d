@@ -179,4 +179,18 @@ public class RegressionTest {
     });
     assertSameImage(expected, actual);
   }
+
+  @Test
+  public void setPaintWithColor() {
+    BufferedImage img = render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        g.setPaint(Color.red);
+        assertEquals(Color.red, g.getPaint());
+        g.setPaint(null);
+        g.fillRect(50, 50, 50, 50);
+      }
+    });
+    assertPixel(img, 75, 75, Color.red);
+  }
 }
