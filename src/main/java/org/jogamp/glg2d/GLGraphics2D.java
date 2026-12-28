@@ -212,7 +212,7 @@ public class GLGraphics2D extends Graphics2D implements Cloneable {
   protected void setDefaultState() {
     setBackground(Color.black);
     setColor(Color.white);
-    setFont(Font.getFont(Font.SANS_SERIF));
+    setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
     setStroke(new BasicStroke());
     setComposite(AlphaComposite.SrcOver);
     setClip(null);

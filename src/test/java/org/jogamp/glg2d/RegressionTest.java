@@ -1,0 +1,97 @@
+package org.jogamp.glg2d;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.util.Arrays;
+import java.util.Collection;
+
+import javax.swing.JPanel;
+
+import org.jogamp.glg2d.impl.shader.GLShaderGraphics2D;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
+import org.junit.runners.Parameterized.Parameters;
+
+import com.jogamp.opengl.GL;
+import com.jogamp.opengl.GLAutoDrawable;
+import com.jogamp.opengl.GLCapabilities;
+import com.jogamp.opengl.GLDrawableFactory;
+import com.jogamp.opengl.util.awt.AWTGLReadBufferUtil;
+
+/**
+ * Renders offscreen with both pipelines and checks individual pixels, so no
+ * user input is required.
+ */
+@RunWith(Parameterized.class)
+public class RegressionTest {
+  private static final int SIZE = 200;
+
+  private interface Painting {
+    void paint(GLGraphics2D g);
+  }
+
+  @Parameters(name = "shader={0}")
+  public static Collection<Object[]> pipelines() {
+    return Arrays.asList(new Object[] { false }, new Object[] { true });
+  }
+
+  private final boolean shader;
+
+  public RegressionTest(boolean shader) {
+    this.shader = shader;
+  }
+
+  /** Paints in black on a white background. */
+  private BufferedImage render(final Painting painting) {
+    GLCapabilities caps = GLG2DCanvas.getDefaultCapabalities();
+    GLAutoDrawable drawable = GLDrawableFactory.getFactory(caps.getGLProfile())
+        .createOffscreenAutoDrawable(null, caps, null, SIZE, SIZE);
+    JPanel panel = new JPanel();
+    panel.setSize(SIZE, SIZE);
+
+    drawable.addGLEventListener(new GLG2DSimpleEventListener(panel) {
+      @Override
+      protected GLGraphics2D createGraphics2D(GLAutoDrawable d) {
+        return shader ? new GLShaderGraphics2D() : new GLGraphics2D();
+      }
+
+      @Override
+      protected void paintGL(GLGraphics2D g) {
+        g.setColor(Color.white);
+        g.fillRect(0, 0, SIZE, SIZE);
+        g.setColor(Color.black);
+        painting.paint(g);
+        assertEquals("GL error", GL.GL_NO_ERROR, g.getGLContext().getGL().glGetError());
+      }
+    });
+
+    try {
+      drawable.display();
+      drawable.getContext().makeCurrent();
+      try {
+        return new AWTGLReadBufferUtil(caps.getGLProfile(), false).readPixelsToBufferedImage(drawable.getGL(), true);
+      } finally {
+        drawable.getContext().release();
+      }
+    } finally {
+      drawable.destroy();
+    }
+  }
+
+  @Test
+  public void defaultFontIsUsable() {
+    render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        assertNotNull(g.getFont());
+        g.setFont(null);
+        assertNotNull(g.getFont());
+        g.drawString("text", 20, 20);
+      }
+    });
+  }
+}

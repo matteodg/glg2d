@@ -67,7 +67,9 @@ public abstract class AbstractTextDrawer implements GLG2DTextHelper {
 
   @Override
   public void setFont(Font font) {
-    stack.peek().font = font;
+    if (font != null) {
+      stack.peek().font = font;
+    }
   }
 
   @Override
