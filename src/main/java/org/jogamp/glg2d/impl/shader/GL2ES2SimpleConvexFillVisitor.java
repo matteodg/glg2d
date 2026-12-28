@@ -49,6 +49,13 @@ public class GL2ES2SimpleConvexFillVisitor extends SimplePathVisitor implements 
   }
 
   @Override
+  public void dispose() {
+    if (gl != null) {
+      pipeline.delete(gl);
+    }
+  }
+
+  @Override
   public void setGLContext(GL context) {
     gl = context.getGL2ES2();
 

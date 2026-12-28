@@ -46,6 +46,13 @@ public class GL2ES2StrokeLineVisitor extends BasicStrokeLineVisitor implements S
   }
 
   @Override
+  public void dispose() {
+    if (gl != null) {
+      pipeline.delete(gl);
+    }
+  }
+
+  @Override
   public void setGLContext(GL context) {
     gl = context.getGL2ES2();
 

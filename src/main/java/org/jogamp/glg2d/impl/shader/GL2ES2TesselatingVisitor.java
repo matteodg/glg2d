@@ -38,6 +38,13 @@ public class GL2ES2TesselatingVisitor extends AbstractTesselatorVisitor implemen
   }
 
   @Override
+  public void dispose() {
+    if (gl != null) {
+      pipeline.delete(gl);
+    }
+  }
+
+  @Override
   public void setGLContext(GL context) {
     gl = context.getGL2ES2();
 

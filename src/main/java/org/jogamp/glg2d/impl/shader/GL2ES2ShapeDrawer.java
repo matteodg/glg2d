@@ -58,6 +58,13 @@ public class GL2ES2ShapeDrawer extends AbstractShapeHelper {
     }
   }
 
+  @Override
+  public void dispose() {
+    lineVisitor.dispose();
+    simpleFillVisitor.dispose();
+    tesselatingVisitor.dispose();
+  }
+
   public void draw(Shape shape) {
     Stroke stroke = getStroke();
     if (stroke instanceof BasicStroke) {
