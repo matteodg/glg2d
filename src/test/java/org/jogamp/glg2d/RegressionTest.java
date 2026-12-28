@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
@@ -138,6 +139,21 @@ public class RegressionTest {
         // the usual save-and-restore idiom
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, null);
         assertNull(g.getRenderingHint(RenderingHints.KEY_ANTIALIASING));
+      }
+    });
+  }
+
+  @Test
+  public void childAntialiasingDoesNotLeak() {
+    render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        GL gl = g.getGLContext().getGL();
+        boolean before = gl.glIsEnabled(GL.GL_MULTISAMPLE);
+        Graphics2D child = (Graphics2D) g.create();
+        child.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        child.dispose();
+        assertEquals(before, gl.glIsEnabled(GL.GL_MULTISAMPLE));
       }
     });
   }

@@ -70,6 +70,14 @@ public class GL2ShapeDrawer extends AbstractShapeHelper {
   }
 
   @Override
+  public void pop(GLGraphics2D parentG2d) {
+    super.pop(parentG2d);
+
+    // multisampling is global state that the child may have changed
+    setHint(RenderingHints.KEY_ANTIALIASING, parentG2d.getRenderingHint(RenderingHints.KEY_ANTIALIASING));
+  }
+
+  @Override
   public void draw(Shape shape) {
     Stroke stroke = getStroke();
     if (stroke instanceof BasicStroke) {
