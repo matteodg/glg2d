@@ -313,9 +313,16 @@ public class GLGraphics2D extends Graphics2D implements Cloneable {
 
   @Override
   public void setRenderingHint(Key hintKey, Object hintValue) {
-    if (!hintKey.isCompatibleValue(hintValue)) {
+    // getRenderingHint() returns null for unset hints, so allow restoring that
+    if (hintValue != null && !hintKey.isCompatibleValue(hintValue)) {
       throw new IllegalArgumentException(hintValue + " is not compatible with " + hintKey);
     } else {
+      if (hintValue == null) {
+        hints.remove(hintKey);
+      } else {
+        hints.put(hintKey, hintValue);
+      }
+
       for (G2DDrawingHelper helper : helpers) {
         helper.setHint(hintKey, hintValue);
       }

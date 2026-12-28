@@ -2,11 +2,13 @@ package org.jogamp.glg2d;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.RenderingHints;
 import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
 import java.text.AttributedString;
@@ -121,6 +123,21 @@ public class RegressionTest {
         assertTrue(metrics.charWidth('W') > 0);
         assertEquals(metrics.charWidth('W'), metrics.charWidth((int) 'W'));
         assertTrue(metrics.getDescent() > 0);
+      }
+    });
+  }
+
+  @Test
+  public void renderingHintsAreStored() {
+    render(new Painting() {
+      @Override
+      public void paint(GLGraphics2D g) {
+        assertNull(g.getRenderingHint(RenderingHints.KEY_ANTIALIASING));
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        assertEquals(RenderingHints.VALUE_ANTIALIAS_ON, g.getRenderingHint(RenderingHints.KEY_ANTIALIASING));
+        // the usual save-and-restore idiom
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, null);
+        assertNull(g.getRenderingHint(RenderingHints.KEY_ANTIALIASING));
       }
     });
   }
