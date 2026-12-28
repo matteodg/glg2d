@@ -64,8 +64,12 @@ public class GL2StringDrawer extends AbstractTextDrawer {
   public void drawString(String string, int x, int y) {
     TextRenderer renderer = getRenderer(getFont());
 
+    // TextRenderer may enlarge its font for HiDPI surfaces, which our transform
+    // already accounts for
+    float scale = getFont().getSize2D() / renderer.getFont().getSize2D();
+
     begin(renderer);
-    renderer.draw3D(string, x, g2d.getCanvasHeight() - y, 0, 1);
+    renderer.draw3D(string, x, g2d.getCanvasHeight() - y, 0, scale);
     end(renderer);
   }
 
