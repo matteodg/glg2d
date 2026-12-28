@@ -85,15 +85,9 @@ public class GeometryShaderStrokePipeline extends AbstractShaderPipeline {
     gl.glEnableVertexAttribArray(vertBeforeLocation);
     gl.glEnableVertexAttribArray(vertAfterLocation);
 
-    if (gl.glIsBuffer(vertCoordBuffer)) {
-      gl.glBindBuffer(GL.GL_ARRAY_BUFFER, vertCoordBuffer);
-      gl.glBufferSubData(GL.GL_ARRAY_BUFFER, 0, Buffers.SIZEOF_FLOAT * vertexBuffer.limit(), vertexBuffer);
-    } else {
-      vertCoordBuffer = GLG2DUtils.genBufferId(gl);
-
-      gl.glBindBuffer(GL.GL_ARRAY_BUFFER, vertCoordBuffer);
-      gl.glBufferData(GL.GL_ARRAY_BUFFER, Buffers.SIZEOF_FLOAT * vertexBuffer.capacity(), vertexBuffer, GL2ES2.GL_STREAM_DRAW);
-    }
+    vertCoordBuffer = GLG2DUtils.ensureIsGLBuffer(gl, vertCoordBuffer);
+    gl.glBindBuffer(GL.GL_ARRAY_BUFFER, vertCoordBuffer);
+    gl.glBufferData(GL.GL_ARRAY_BUFFER, Buffers.SIZEOF_FLOAT * vertexBuffer.limit(), vertexBuffer, GL2ES2.GL_STREAM_DRAW);
 
     gl.glVertexAttribPointer(vertCoordLocation, 2, GL.GL_FLOAT, false, 0, 2 * Buffers.SIZEOF_FLOAT);
     gl.glVertexAttribPointer(vertBeforeLocation, 2, GL.GL_FLOAT, false, 0, 0);
@@ -106,7 +100,7 @@ public class GeometryShaderStrokePipeline extends AbstractShaderPipeline {
     int numPts = (lim - pos) / 2;
 
     if (numPts * 2 + 6 > vBuffer.capacity()) {
-      vBuffer = Buffers.newDirectFloatBuffer(numPts * 2 + 4);
+      vBuffer = Buffers.newDirectFloatBuffer(numPts * 2 + 6);
     }
 
     vBuffer.clear();
