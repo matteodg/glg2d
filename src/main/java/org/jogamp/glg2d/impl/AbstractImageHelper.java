@@ -23,6 +23,7 @@ import static org.jogamp.glg2d.impl.GLG2DNotImplemented.notImplemented;
 import java.awt.Color;
 import java.awt.Image;
 import java.awt.RenderingHints.Key;
+import java.awt.Toolkit;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.awt.image.BufferedImageOp;
@@ -111,8 +112,8 @@ public abstract class AbstractImageHelper implements GLG2DImageHelper {
 
   @Override
   public boolean drawImage(Image img, int x, int y, int width, int height, Color bgcolor, ImageObserver observer) {
-    double imgHeight = img.getHeight(null);
-    double imgWidth = img.getWidth(null);
+    double imgHeight = img.getHeight(observer);
+    double imgWidth = img.getWidth(observer);
 
     if (imgHeight < 0 || imgWidth < 0) {
       return false;
@@ -207,6 +208,11 @@ public abstract class AbstractImageHelper implements GLG2DImageHelper {
       if (image instanceof BufferedImage && ((BufferedImage) image).getType() != BufferedImage.TYPE_CUSTOM) {
         bufferedImage = (BufferedImage) image;
       } else {
+        // images may load in the background, the observer triggers a repaint
+        if (!Toolkit.getDefaultToolkit().prepareImage(image, -1, -1, observer)) {
+          return null;
+        }
+
         bufferedImage = toBufferedImage(image);
       }
 
