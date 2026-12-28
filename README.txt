@@ -16,6 +16,13 @@ distributed separately.
 
 How to build
 
+This project requires Java 8 or later and uses JOGL 2.6.0.
+
+On Java 9 or later, JOGL needs these JVM options to open an AWT canvas:
+ --add-exports java.base/java.lang=ALL-UNNAMED
+ --add-exports java.desktop/sun.awt=ALL-UNNAMED
+ --add-exports java.desktop/sun.java2d=ALL-UNNAMED
+
 This project uses maven, run mvn package to build the jar in the ./target/ dir
 or add the following to your pom.xml
 <dependency>
