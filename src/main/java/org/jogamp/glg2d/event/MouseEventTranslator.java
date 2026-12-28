@@ -81,6 +81,11 @@ public class MouseEventTranslator {
   }
 
   public void publishMouseEvent(Component underCursor, int id, long when, int modifiers, Point point, int clickCount, int button) {
+    if (dragging != null && (id == MouseEvent.MOUSE_EXITED || id == MouseEvent.MOUSE_ENTERED)) {
+      // leaving or entering the canvas does not end the drag
+      return;
+    }
+
     if (id == MouseEvent.MOUSE_DRAGGED && lastSource == null) {
       // the drag started without us seeing any other event before
       lastSource = underCursor;
@@ -154,6 +159,11 @@ public class MouseEventTranslator {
     Point clickedOnTarget = originPointToTarget(clickedOnOrigin);
 
     Component source = getSourceComponent(id, clickedOnTarget);
+    if (source == null && dragging != null) {
+      // the component being dragged gets events even outside of the target
+      source = lastSource;
+    }
+
     if (source == null) {
       return;
     }

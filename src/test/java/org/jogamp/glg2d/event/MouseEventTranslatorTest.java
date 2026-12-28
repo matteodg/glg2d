@@ -1,5 +1,6 @@
 package org.jogamp.glg2d.event;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.awt.AWTEvent;
@@ -49,5 +50,35 @@ public class MouseEventTranslatorTest {
   public void dragMayStartWithoutPriorEvent() {
     send(MouseEvent.MOUSE_DRAGGED, 50, MouseEvent.NOBUTTON);
     assertTrue(ids().contains(MouseEvent.MOUSE_DRAGGED));
+  }
+
+  @Test
+  public void dragContinuesOutsideOfTarget() {
+    send(MouseEvent.MOUSE_PRESSED, 50, MouseEvent.BUTTON1);
+    send(MouseEvent.MOUSE_DRAGGED, 60, MouseEvent.NOBUTTON);
+    events.clear();
+
+    send(MouseEvent.MOUSE_EXITED, 150, MouseEvent.NOBUTTON);
+    assertTrue("leaving the canvas must not end the drag", !ids().contains(MouseEvent.MOUSE_RELEASED));
+
+    send(MouseEvent.MOUSE_DRAGGED, 150, MouseEvent.NOBUTTON);
+    assertTrue(ids().contains(MouseEvent.MOUSE_DRAGGED));
+    assertEquals(150, events.get(events.size() - 1).getX());
+
+    events.clear();
+    send(MouseEvent.MOUSE_RELEASED, 150, MouseEvent.BUTTON1);
+    assertTrue(ids().contains(MouseEvent.MOUSE_RELEASED));
+  }
+
+  @Test
+  public void releaseAfterDragKeepsButton() {
+    send(MouseEvent.MOUSE_PRESSED, 50, MouseEvent.BUTTON1);
+    send(MouseEvent.MOUSE_DRAGGED, 60, MouseEvent.NOBUTTON);
+    events.clear();
+
+    send(MouseEvent.MOUSE_RELEASED, 60, MouseEvent.BUTTON1);
+    assertEquals(1, events.size());
+    assertEquals(MouseEvent.MOUSE_RELEASED, events.get(0).getID());
+    assertEquals(MouseEvent.BUTTON1, events.get(0).getButton());
   }
 }
