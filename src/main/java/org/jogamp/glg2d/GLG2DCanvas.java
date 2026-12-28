@@ -313,6 +313,7 @@ public class GLG2DCanvas extends JComponent {
     super.removeNotify();
 
     canvas = createGLComponent(chosenCapabilities, sideContext.getContext());
+    ((Component) canvas).setVisible(drawGL);
     if (g2dglListener != null) {
       canvas.addGLEventListener(g2dglListener);
     }

@@ -1,6 +1,7 @@
 package org.jogamp.glg2d;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -8,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
@@ -20,6 +22,7 @@ import java.text.AttributedString;
 import java.util.Arrays;
 import java.util.Collection;
 
+import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import org.jogamp.glg2d.impl.shader.GLShaderGraphics2D;
@@ -360,5 +363,31 @@ public class RegressionTest {
     assertPixel(img, 138, 118, Color.red);
     assertPixel(img, 98, 78, Color.white);
     assertPixel(img, 142, 122, Color.white);
+  }
+
+  @Test
+  public void panelKeepsOneMouseListener() throws Exception {
+    if (shader) {
+      return; // does not depend on the pipeline
+    }
+
+    GLG2DPanel panel = new GLG2DPanel(new JPanel());
+    panel.setDrawableComponent(new JPanel());
+    assertEquals(1, ((Component) panel.getGLDrawable()).getMouseListeners().length);
+
+    // moving a panel to another window replaces the canvas
+    JFrame frame = new JFrame();
+    frame.setContentPane(panel);
+    frame.setSize(SIZE, SIZE);
+    frame.setVisible(true);
+    Thread.sleep(500);
+    panel.setGLDrawing(false);
+    frame.dispose();
+
+    Component canvas = (Component) panel.getGLDrawable();
+    assertEquals(1, canvas.getMouseListeners().length);
+    assertEquals(1, canvas.getMouseMotionListeners().length);
+    assertEquals(1, canvas.getMouseWheelListeners().length);
+    assertFalse("canvas must stay hidden while GL drawing is off", canvas.isVisible());
   }
 }
