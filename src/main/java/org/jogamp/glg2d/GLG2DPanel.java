@@ -70,12 +70,14 @@ public class GLG2DPanel extends GLG2DCanvas {
 
         if (getDrawableComponent() != null && canvas instanceof Component) {
             mouseListener = new AWTMouseEventTranslator(getDrawableComponent());
-
-            Component c = (Component) canvas;
-            c.addMouseListener(mouseListener);
-            c.addMouseMotionListener(mouseListener);
-            c.addMouseWheelListener(mouseListener);
+            addMouseListeners((Component) canvas);
         }
+    }
+
+    private void addMouseListeners(Component c) {
+        c.addMouseListener(mouseListener);
+        c.addMouseMotionListener(mouseListener);
+        c.addMouseWheelListener(mouseListener);
     }
 
     @Override
@@ -83,6 +85,11 @@ public class GLG2DPanel extends GLG2DCanvas {
         GLAutoDrawable canvas = super.createGLComponent(capabilities, shareWith);
         if (canvas instanceof GLCanvas) {
             ((GLCanvas) canvas).setEnabled(true);
+        }
+
+        // the canvas is replaced when this panel moves to another window
+        if (mouseListener != null && canvas instanceof Component) {
+            addMouseListeners((Component) canvas);
         }
 
         return canvas;
