@@ -312,7 +312,9 @@ public class GLG2DCanvas extends JComponent {
     super.removeNotify();
 
     canvas = createGLComponent(chosenCapabilities, sideContext.getContext());
-    canvas.addGLEventListener(g2dglListener);
+    if (g2dglListener != null) {
+      canvas.addGLEventListener(g2dglListener);
+    }
     add((Component) canvas, 0);
   }
 
@@ -321,7 +323,9 @@ public class GLG2DCanvas extends JComponent {
       GLDrawableFactory factory = canvas.getFactory();
       sideContext = factory.createOffscreenAutoDrawable(null, chosenCapabilities, null, 1, 1);
       ((GLOffscreenAutoDrawable) sideContext).setSharedContext(canvas.getContext());
-      sideContext.addGLEventListener(g2dglListener);
+      if (g2dglListener != null) {
+        sideContext.addGLEventListener(g2dglListener);
+      }
     }
 
     Runnable work = new Runnable() {
