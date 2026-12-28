@@ -18,7 +18,6 @@ package org.jogamp.glg2d.impl.gl2;
 import java.awt.Color;
 import java.awt.geom.AffineTransform;
 
-import com.jogamp.opengl.GL;
 import com.jogamp.opengl.GL2;
 import com.jogamp.opengl.GL2ES1;
 
@@ -41,7 +40,6 @@ public class GL2ImageDrawer extends AbstractImageHelper {
   @Override
   protected void begin(Texture texture, AffineTransform xform, Color bgcolor) {
     gl.glTexEnvi(GL2ES1.GL_TEXTURE_ENV, GL2ES1.GL_TEXTURE_ENV_MODE, GL2ES1.GL_MODULATE);
-    gl.glTexParameterf(GL2ES1.GL_TEXTURE_ENV, GL2ES1.GL_TEXTURE_ENV_MODE, GL.GL_BLEND);
 
     /*
      * FIXME This is unexpected since we never disable blending, but in some
