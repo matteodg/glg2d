@@ -153,6 +153,7 @@ public abstract class AbstractShaderPipeline implements ShaderPipeline {
     }
 
     gl.glCompileShader(id);
+    err = gl.glGetError();
     if (err != GL.GL_NO_ERROR) {
       throw new ShaderException("Compile failed, GL Error: 0x" + Integer.toHexString(err));
     }
