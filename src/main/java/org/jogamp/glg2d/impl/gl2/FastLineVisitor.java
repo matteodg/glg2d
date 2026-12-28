@@ -43,6 +43,11 @@ public class FastLineVisitor extends SimplePathVisitor {
 
   protected float glLineWidth;
 
+  /**
+   * Size of a user space unit in pixels.
+   */
+  protected float pixelScale = 1;
+
   @Override
   public void setGLContext(GL context) {
     gl = context.getGL2();
@@ -80,13 +85,9 @@ public class FastLineVisitor extends SimplePathVisitor {
         prevIndex = nextIndex;
       }
 
-      /*
-       * XXX Should actually use the stroke phase, but not sure how yet.
-       */
-
       gl.glEnable(GL2.GL_LINE_STIPPLE);
-      int factor = (int) totalLength;
-      gl.glLineStipple(factor >> 4, (short) mask);
+      // the pattern is 16 bits long and measured in pixels
+      gl.glLineStipple(Math.round(totalLength * pixelScale / 16), (short) mask);
     } else {
       gl.glDisable(GL2.GL_LINE_STIPPLE);
     }
@@ -122,6 +123,20 @@ public class FastLineVisitor extends SimplePathVisitor {
     // scales are different or sheared, we can't get a good line width
     if (Math.abs(scaleX - scaleY) > 1e-4 || Math.abs(dot) > 1e-4) {
       return false;
+    }
+
+    pixelScale = scaleX;
+
+    if (dash != null) {
+      float length = 0;
+      for (float f : dash) {
+        length += f;
+      }
+
+      // the stipple pattern can't be offset or repeat more than every 16 pixels
+      if (stroke.getDashPhase() != 0 || length * pixelScale < 16) {
+        return false;
+      }
     }
 
     float strokeWidth = stroke.getLineWidth();
